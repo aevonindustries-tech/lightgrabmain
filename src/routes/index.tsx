@@ -3,9 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import hero from "@/assets/oron-market.jpg";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
 import { Countdown } from "@/components/countdown";
-import { IntakeForm } from "@/components/intake-form";
 import { settingsQuery } from "@/lib/settings";
-import { isPublicSiteOpen } from "@/lib/launch-visibility";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,58 +27,25 @@ const sample = [
   ["Garden egg", "10 pieces", "₦—"],
 ];
 
-type LaunchSettings = {
-  service_area?: string | null;
-  prelaunch_message?: string | null;
-  countdown_enabled?: boolean | null;
-  launch_at?: string | null;
-} | null | undefined;
-
-function Prelaunch({ settings }: { settings: LaunchSettings }) {
-  const launchAt = settings?.launch_at;
-  const showCountdown = settings?.countdown_enabled === true && launchAt && new Date(launchAt).getTime() > Date.now();
-
-  return (
-    <div className="flex min-h-screen flex-col">
-      <PublicHeader prelaunch />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-14 sm:px-6">
-        <p className="eyebrow">Pre-launch · {settings?.service_area ?? "Oron, Akwa Ibom"}</p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-semibold sm:text-5xl">LightGrab is getting ready to serve Oron.</h1>
-        <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-          {settings?.prelaunch_message ?? "Public shopping requests are not open yet. We’ll share launch updates as the service gets ready."}
-        </p>
-        {showCountdown && launchAt && <div className="mt-6"><Countdown to={launchAt} /></div>}
-        <div className="rule-top mt-10 grid gap-8 pt-6 sm:grid-cols-2">
-          <section>
-            <p className="eyebrow">Market team</p>
-            <h2 className="mt-2 text-xl font-semibold">Shop with us in Oron</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Apply to source and prepare customers’ requested goods from local markets.</p>
-            <Link to="/runners" className="mt-4 inline-flex h-10 items-center border border-rule px-4 text-sm font-medium hover:bg-foreground hover:text-background">Runner opportunities</Link>
-          </section>
-          <section>
-            <p className="eyebrow">Delivery team</p>
-            <h2 className="mt-2 text-xl font-semibold">Deliver with LightGrab</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Apply to deliver prepared requests to customers across Oron.</p>
-            <Link to="/courier" className="mt-4 inline-flex h-10 items-center border border-rule px-4 text-sm font-medium hover:bg-foreground hover:text-background">Courier opportunities</Link>
-          </section>
-        </div>
-      </main>
-      <footer className="rule-top px-4 py-5 text-center text-xs text-muted-foreground sm:px-6">
-        © {new Date().getFullYear()} Aevon Industries · Oron, Akwa Ibom
-      </footer>
-    </div>
-  );
-}
-
 function Index() {
   const { data: s } = useQuery(settingsQuery);
-  const live = isPublicSiteOpen(s?.launch_live);
-
-  if (!live) return <Prelaunch settings={s} />;
+  const live = s?.launch_live ?? false;
 
   return (
     <div>
       <PublicHeader />
+      {!live && s && (
+        <div className="bg-primary text-primary-foreground">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] opacity-75">Pre-launch · {s.service_area}</p>
+              <p className="mt-1 text-sm">{s.prelaunch_message}</p>
+            </div>
+            {s.launch_at && new Date(s.launch_at).getTime() > Date.now() && <Countdown to={s.launch_at} />}
+          </div>
+        </div>
+      )}
+
       <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-16">
         <div className="flex flex-col justify-center">
           <p className="eyebrow">Oron · Akwa Ibom</p>
@@ -92,7 +57,9 @@ function Index() {
             Tell us what you need and how much. We price it with trusted local sellers, send a runner to buy it, and a courier brings it to your door.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <span className="inline-flex min-h-11 items-center border border-border px-4 py-2 text-sm text-muted-foreground" aria-label="Android app download coming soon">Android app download coming soon</span>
+            <Link to="/requests/new" className="inline-flex h-11 items-center rounded-sm bg-signal px-6 font-semibold text-signal-foreground hover:bg-signal/85">
+              Start a shopping list
+            </Link>
             <Link to="/how-it-works" className="inline-flex h-11 items-center rounded-sm border-[1.5px] border-rule px-6 font-medium hover:bg-foreground hover:text-background">
               How it works
             </Link>
@@ -165,44 +132,6 @@ function Index() {
           ))}
         </div>
         <p className="mt-3 text-sm text-muted-foreground">There is no fixed catalogue — you write what you need and we tell you what's possible.</p>
-      </section>
-
-      <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
-        <div className="rule-top grid gap-8 pt-8 md:grid-cols-[1fr_2fr]">
-          <div>
-            <p className="eyebrow">Built for everyday Oron</p>
-            <h2 className="mt-3 text-3xl font-semibold">A market trip, without the trip.</h2>
-          </div>
-          <div className="grid gap-8 sm:grid-cols-2">
-            <div>
-              <h3 className="font-semibold">Skip the back-and-forth</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Share one clear list with quantities and details. We check what is available and send you the cost before anyone shops.</p>
-            </div>
-            <div>
-              <h3 className="font-semibold">Know what happens next</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Your request moves from quote to shopping to delivery, with updates along the way. You approve the quote before the team buys anything.</p>
-            </div>
-            <div>
-              <h3 className="font-semibold">Local shops, one request</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Ask for market goods, meals, baked goods, wholesale items and other local products without searching a fixed catalogue.</p>
-            </div>
-            <div>
-              <h3 className="font-semibold">Pay when it arrives</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Online payments are not available yet. For now, pay the quote you accepted when your order reaches you.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="waitlist" className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
-        <div className="rule-top grid gap-8 pt-8 md:grid-cols-[1fr_1.25fr]">
-          <div>
-            <p className="eyebrow">Join the early list</p>
-            <h2 className="mt-3 text-3xl font-semibold">Why join LightGrab?</h2>
-            <p className="mt-3 max-w-md text-sm text-muted-foreground">Be among the first to hear when local shopping and doorstep delivery are ready in Oron.</p>
-          </div>
-          <IntakeForm type="waitlist" />
-        </div>
       </section>
 
       <PublicFooter />
