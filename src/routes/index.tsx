@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import hero from "@/assets/oron-market.jpg";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
 import { Countdown } from "@/components/countdown";
+import { AppDownloadButton } from "@/components/app-download-button";
 import { settingsQuery } from "@/lib/settings";
 
 export const Route = createFileRoute("/")({
@@ -41,7 +42,7 @@ function Index() {
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] opacity-75">Pre-launch · {s.service_area}</p>
               <p className="mt-1 text-sm">{s.prelaunch_message}</p>
             </div>
-            {s.launch_at && new Date(s.launch_at).getTime() > Date.now() && <Countdown to={s.launch_at} />}
+            {s.countdown_enabled && s.launch_at && new Date(s.launch_at).getTime() > Date.now() && <Countdown to={s.launch_at} />}
           </div>
         </div>
       )}
@@ -57,16 +58,12 @@ function Index() {
             Tell us what you need and how much. We price it with trusted local sellers, send a runner to buy it, and a courier brings it to your door.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/requests/new" className="inline-flex h-11 items-center rounded-sm bg-signal px-6 font-semibold text-signal-foreground hover:bg-signal/85">
-              Start a shopping list
-            </Link>
+            <AppDownloadButton />
             <Link to="/how-it-works" className="inline-flex h-11 items-center rounded-sm border-[1.5px] border-rule px-6 font-medium hover:bg-foreground hover:text-background">
               How it works
             </Link>
           </div>
-          {s && !s.accepting_requests && (
-            <p className="mt-4 text-sm text-muted-foreground">We're not taking requests yet — you can create an account now and be ready on launch.</p>
-          )}
+          {!live && <Link to="/waitlist" className="mt-4 inline-flex text-sm font-medium underline underline-offset-4 hover:text-primary">Join the LightGrab waitlist</Link>}
         </div>
 
         <div className="relative">

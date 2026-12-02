@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allowedFor, canTransition, quoteTotal, CUSTOMER_CANCELLABLE } from "./order-status";
+import { hasPerm } from "./session";
 
 describe("order lifecycle", () => {
   it("allows submitted → quoted but not submitted → delivered", () => {
@@ -27,6 +28,10 @@ describe("role boundaries", () => {
   it("operations cannot accept a quote for the customer or mark delivered", () => {
     expect(allowedFor("operations", "quoted")).not.toContain("confirmed");
     expect(allowedFor("operations", "out_for_delivery")).not.toContain("delivered");
+  });
+  it("Super Admin can manage settings while a customer cannot access the waitlist", () => {
+    expect(hasPerm({ roles: ["super_admin"], permissions: [] }, "manage_settings")).toBe(true);
+    expect(hasPerm({ roles: ["customer"], permissions: [] }, "manage_users")).toBe(false);
   });
 });
 

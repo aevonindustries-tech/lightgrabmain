@@ -22,4 +22,20 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/_authenticated/requests/new");
   });
+
+  it("matches the public waitlist page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/waitlist");
+
+    expect(matches.at(-1)?.routeId).toBe("/waitlist");
+  });
+
+  it("matches the protected administration page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/admin");
+
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/admin");
+  });
 });

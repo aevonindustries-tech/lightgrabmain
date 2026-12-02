@@ -1,5 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
+import { AppDownloadButton } from "@/components/app-download-button";
 import { PROGRESS, STATUS_HELP, STATUS_LABEL } from "@/lib/order-status";
 
 export const Route = createFileRoute("/how-it-works")({
@@ -40,7 +41,7 @@ function HowItWorks() {
           <p><strong className="text-foreground">Substitutes.</strong> If an item is unavailable, the runner proposes a substitute and you approve or reject it before your order is packed.</p>
           <p><strong className="text-foreground">Payment.</strong> Pay on delivery. Online payment and wallets are not available yet.</p>
         </div>
-        <Link to="/requests/new" className="mt-10 inline-flex h-11 items-center rounded-sm bg-signal px-6 font-semibold text-signal-foreground hover:bg-signal/85">Start a shopping list</Link>
+        <div className="mt-10"><AppDownloadButton /></div>
       </main>
       <PublicFooter />
     </div>
